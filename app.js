@@ -2,6 +2,7 @@ import { calendarAge, generateMilestones, getUpcomingWindow, getWindow, glowStre
 import { normalizeConfigText } from "./config.js";
 
 const STORAGE_KEY = "fractional-birthdays-v2";
+const MILESTONE_MODES = ["annual", "monthly", "denominators-6", "fractional"];
 const COLORS = ["#ff6b3d", "#8d7cff", "#2dd4bf", "#f4c95d", "#ec77a8", "#6db5ff", "#c084fc", "#84cc16", "#fb7185", "#22d3ee", "#f97316", "#a3e635"];
 const today = new Date();
 today.setHours(12, 0, 0, 0);
@@ -24,7 +25,7 @@ function loadPeople() {
     const used = new Set();
     let changed = migrated.length !== saved.length;
     for (const person of migrated) {
-      if (!["annual", "monthly", "fractional"].includes(person.milestoneMode)) {
+      if (!MILESTONE_MODES.includes(person.milestoneMode)) {
         person.milestoneMode = person.wholeOnly ? "annual" : "fractional";
         delete person.wholeOnly;
         changed = true;
@@ -55,7 +56,14 @@ function isValidBirthday(value) {
 }
 function allEvents() {
   return people.flatMap((person) => generateMilestones(windowRange.start, windowRange.end, parseBirthday(person.birthday))
-    .filter((event) => person.milestoneMode === "annual" ? event.label === "1/1" : person.milestoneMode === "monthly" ? isMonthlyFraction(event) : true)
+    .filter((event) => {
+      switch (person.milestoneMode) {
+        case "annual": return event.isWhole;
+        case "monthly": return isMonthlyFraction(event);
+        case "denominators-6": return event.denominator <= 6;
+        default: return true;
+      }
+    })
     .map((event) => ({ ...event, id: `${person.id}-${event.id}`, personId: person.id, personName: person.name, color: person.color })))
     .sort((a, b) => a.date - b.date || a.personName.localeCompare(b.personName) || a.age - b.age);
 }
@@ -261,7 +269,7 @@ function loadConfigText(rawConfig) {
       while (ids.has(id)) id = crypto.randomUUID();
       ids.add(id);
       const color = /^#[0-9a-f]{6}$/i.test(item.color) ? item.color.toLowerCase() : COLORS[index % COLORS.length];
-      const milestoneMode = ["annual", "monthly", "fractional"].includes(item.milestoneMode) ? item.milestoneMode : item.wholeOnly ? "annual" : "fractional";
+      const milestoneMode = MILESTONE_MODES.includes(item.milestoneMode) ? item.milestoneMode : item.wholeOnly ? "annual" : "fractional";
       return { id, name, birthday, color, milestoneMode };
     });
     people = imported;

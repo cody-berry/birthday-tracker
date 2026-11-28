@@ -23,12 +23,13 @@ assert.deepEqual(JSON.parse(normalizeConfigText('```json\n{"version":2,"birthday
 const familyConfig = JSON.parse(await readFile(new URL("../family-birthdays.json", import.meta.url), "utf8"));
 assert.equal(familyConfig.version, 2);
 assert.equal(familyConfig.birthdays.length, 5);
-assert.ok(familyConfig.birthdays.every((person) => person.milestoneMode === "fractional"));
+assert.ok(familyConfig.birthdays.every((person) => person.milestoneMode === "denominators-6"));
 const indexHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const familyHtml = await readFile(new URL("../familyPage.html", import.meta.url), "utf8");
 assert.ok(!indexHtml.includes('id="load-family-config"'), "the generic page must not expose the family loader");
 assert.ok(familyHtml.includes('id="load-family-config"'), "the family page must expose the family loader");
 assert.equal(fractions.length, 46, "there should be exactly 46 unique reduced fractions");
+assert.equal(fractions.filter(({ denominator }) => denominator <= 6).length, 12);
 assert.equal(fractions[0].numerator, 1);
 assert.equal(fractions[0].denominator, 12);
 assert.equal(fractions.at(-1).numerator, 1);
