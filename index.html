@@ -23,6 +23,17 @@
         <div><p class="eyebrow">Fractional birthday tracker</p><h1 id="hero-title">You don’t have to celebrate only on your birthday.</h1><p class="lede">46 excuses to celebrate for every person.</p></div>
         <aside class="up-next up-next--hero" aria-labelledby="up-next-title"><div class="up-next__heading"><h2 id="up-next-title">Up next</h2><span>Next 7 days</span></div><div class="up-next__events" id="up-next-events" aria-live="polite"></div></aside>
       </section>
+      <section class="events-panel" aria-labelledby="events-title">
+        <div class="events-heading">
+          <div><p class="eyebrow">Milestones</p><h2 id="events-title">What’s coming up</h2><p class="panel-range" id="view-range"></p></div>
+          <div class="view-toggle" role="group" aria-label="Choose milestone view">
+            <button class="view-toggle__button is-active" id="show-list" type="button" aria-pressed="true">List</button>
+            <button class="view-toggle__button" id="show-calendar" type="button" aria-pressed="false">Month</button>
+          </div>
+        </div>
+        <div class="view-panel" id="list-view"><div class="list-summary"><span>Starting today</span><strong><span id="event-count">—</span> events</strong></div><div class="event-list" id="event-list" aria-live="polite"></div></div>
+        <div class="view-panel" id="calendar-view" hidden><div class="calendar-actions"><button class="today-button" id="today-button" type="button">Today</button></div><div id="calendar" aria-label="Monthly fractional birthday calendar"></div></div>
+      </section>
       <section class="people-panel" aria-labelledby="people-title">
         <div class="section-heading"><div><p class="eyebrow">Your people</p><h2 id="people-title">Birthdays being tracked</h2></div></div>
         <form id="birthday-form" class="birthday-form">
@@ -50,17 +61,6 @@
           </div>
           <p class="config-status" id="config-status" role="status"></p>
         </details>
-      </section>
-      <section class="events-panel" aria-labelledby="events-title">
-        <div class="events-heading">
-          <div><p class="eyebrow">Milestones</p><h2 id="events-title">What’s coming up</h2><p class="panel-range" id="view-range"></p></div>
-          <div class="view-toggle" role="group" aria-label="Choose milestone view">
-            <button class="view-toggle__button is-active" id="show-list" type="button" aria-pressed="true">List</button>
-            <button class="view-toggle__button" id="show-calendar" type="button" aria-pressed="false">Month</button>
-          </div>
-        </div>
-        <div class="view-panel" id="list-view"><div class="list-summary"><span>Starting today</span><strong><span id="event-count">—</span> events</strong></div><div class="event-list" id="event-list" aria-live="polite"></div></div>
-        <div class="view-panel" id="calendar-view" hidden><div class="calendar-actions"><button class="today-button" id="today-button" type="button">Today</button></div><div id="calendar" aria-label="Monthly fractional birthday calendar"></div></div>
       </section>
       <section class="method" aria-labelledby="method-title">
         <p class="eyebrow">How it works</p><h2 id="method-title">Forty-six distinct moments for every birthday.</h2>
