@@ -11,7 +11,8 @@ const upcomingRange = getUpcomingWindow(today);
 const longDate = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 const monthYear = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 const compactMonth = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
-let people = loadPeople();
+const isFamilyPage = document.body.classList.contains("family-page");
+let people = isFamilyPage ? [] : loadPeople();
 let calendar = null;
 let editingPersonId = null;
 let selectedView = "list";
@@ -41,7 +42,9 @@ function loadPeople() {
     return migrated;
   } catch { return []; }
 }
-function savePeople() { localStorage.setItem(STORAGE_KEY, JSON.stringify(people)); }
+function savePeople() {
+  if (!isFamilyPage) localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
+}
 function nextAvailableColor(usedColors = new Set(people.map((person) => person.color.toLowerCase()))) {
   return COLORS.find((color) => !usedColors.has(color.toLowerCase())) || COLORS[people.length % COLORS.length];
 }
@@ -82,7 +85,7 @@ function glowColor(hex, strength) {
 
 function renderPeople() {
   if (!people.length) {
-    document.querySelector("#people-list").innerHTML = '<p class="empty-state empty-state--people">Add a birthday to begin tracking milestones.</p>';
+    document.querySelector("#people-list").innerHTML = isFamilyPage ? "" : '<p class="empty-state empty-state--people">Add a birthday to begin tracking milestones.</p>';
     return;
   }
   document.querySelector("#people-list").innerHTML = people.map((person) => {
@@ -91,7 +94,8 @@ function renderPeople() {
     const mode = person.milestoneMode === "annual" ? " · Real birthday only" : person.milestoneMode === "monthly" ? " · Monthly" : "";
     const age = calendarAge(birthday, today);
     const ageLabel = age.totalDays < 0 ? `Born in ${plural(Math.abs(age.totalDays), "day")}` : `${age.totalDays.toLocaleString()} days old · ${plural(age.years, "year")} + ${plural(age.days, "day")} old`;
-    return `<article class="person-chip"><span class="person-dot" style="--person-color:${person.color}"></span><div class="person-details"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(label)}${mode}</span><span class="person-age">${escapeHtml(ageLabel)}</span></div><div class="person-actions"><button type="button" class="chip-button" data-edit-person="${escapeHtml(person.id)}" aria-label="Edit ${escapeHtml(person.name)}">Edit</button><button type="button" class="chip-button chip-button--danger" data-remove-person="${escapeHtml(person.id)}" aria-label="Remove ${escapeHtml(person.name)}">Remove</button></div></article>`;
+    const actions = isFamilyPage ? "" : `<div class="person-actions"><button type="button" class="chip-button" data-edit-person="${escapeHtml(person.id)}" aria-label="Edit ${escapeHtml(person.name)}">Edit</button><button type="button" class="chip-button chip-button--danger" data-remove-person="${escapeHtml(person.id)}" aria-label="Remove ${escapeHtml(person.name)}">Remove</button></div>`;
+    return `<article class="person-chip"><span class="person-dot" style="--person-color:${person.color}"></span><div class="person-details"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(label)}${mode}</span><span class="person-age">${escapeHtml(ageLabel)}</span></div>${actions}</article>`;
   }).join("");
 }
 function renderList(events) {
@@ -183,7 +187,7 @@ document.querySelector("#show-list").addEventListener("click", () => setView("li
 document.querySelector("#show-calendar").addEventListener("click", () => setView("calendar"));
 dualViewQuery.addEventListener("change", syncViewVisibility);
 document.querySelector("#today-button").addEventListener("click", () => calendar?.today());
-document.querySelector("#birthday-form").addEventListener("submit", (event) => {
+document.querySelector("#birthday-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
   const name = String(data.get("name")).trim();
@@ -206,14 +210,16 @@ document.querySelector("#birthday-form").addEventListener("submit", (event) => {
   savePeople(); resetForm(); renderAll();
 });
 function resetForm() {
-  document.querySelector("#birthday-form").reset();
+  const form = document.querySelector("#birthday-form");
+  if (!form) return;
+  form.reset();
   document.querySelector("#birthday-error").textContent = "";
   editingPersonId = null;
   document.querySelector("#submit-birthday").textContent = "Add birthday";
   document.querySelector("#cancel-edit").hidden = true;
   document.querySelector("#person-color").value = nextAvailableColor();
 }
-document.querySelector("#cancel-edit").addEventListener("click", resetForm);
+document.querySelector("#cancel-edit")?.addEventListener("click", resetForm);
 document.querySelector("#people-list").addEventListener("click", (event) => {
   const editButton = event.target.closest("[data-edit-person]");
   if (editButton) {
@@ -282,22 +288,22 @@ function loadConfigText(rawConfig) {
     return false;
   }
 }
-document.querySelector("#load-config").addEventListener("click", () => {
+document.querySelector("#load-config")?.addEventListener("click", () => {
   loadConfigText(document.querySelector("#config-data").value);
 });
-document.querySelector("#load-family-config")?.addEventListener("click", async (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-  const status = document.querySelector("#config-status");
+async function loadFamilyConfig() {
+  const status = document.querySelector("#family-config-status");
   status.textContent = "Loading family birthdays…";
   try {
     const response = await fetch("./family-birthdays.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Family config unavailable");
-    loadConfigText(await response.text());
+    if (!loadConfigText(await response.text())) throw new Error("Invalid family config");
+    status.textContent = "";
   } catch {
     status.textContent = "The family birthday file could not be loaded.";
   }
-});
-document.querySelector("#person-color").value = nextAvailableColor();
+}
+if (!isFamilyPage) document.querySelector("#person-color").value = nextAvailableColor();
 syncViewVisibility();
 renderAll();
+if (isFamilyPage) loadFamilyConfig();

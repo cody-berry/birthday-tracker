@@ -27,7 +27,9 @@ assert.ok(familyConfig.birthdays.every((person) => person.milestoneMode === "den
 const indexHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const familyHtml = await readFile(new URL("../familyPage.html", import.meta.url), "utf8");
 assert.ok(!indexHtml.includes('id="load-family-config"'), "the generic page must not expose the family loader");
-assert.ok(familyHtml.includes('id="load-family-config"'), "the family page must expose the family loader");
+assert.ok(!familyHtml.includes('id="load-family-config"'), "family birthdays load without a button");
+assert.ok(familyHtml.includes('class="family-page"'), "the family page opts into automatic loading");
+assert.ok(familyHtml.indexOf('id="calendar-view"') < familyHtml.indexOf('id="people-list"'));
 assert.equal(fractions.length, 46, "there should be exactly 46 unique reduced fractions");
 assert.equal(fractions.filter(({ denominator }) => denominator <= 6).length, 12);
 assert.equal(fractions[0].numerator, 1);
